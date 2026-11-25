@@ -4,11 +4,18 @@ import type { SearchFilters } from '../../lib/venueFilters';
 
 interface SearchBarProps {
   onSearch: (filters: SearchFilters) => void;
+  // Starting values, e.g. the search saved in the URL.
+  initialFilters?: SearchFilters;
 }
 
-export default function SearchBar({ onSearch }: SearchBarProps) {
-  const [query, setQuery] = useState('');
-  const [guests, setGuests] = useState('');
+export default function SearchBar({
+  onSearch,
+  initialFilters,
+}: SearchBarProps) {
+  const [query, setQuery] = useState(initialFilters?.query ?? '');
+  const [guests, setGuests] = useState(
+    initialFilters?.guests ? String(initialFilters.guests) : '',
+  );
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -34,7 +41,7 @@ export default function SearchBar({ onSearch }: SearchBarProps) {
             flex 
             w-full
             flex-col
-            items-center 
+            items-stretch 
             gap-3
             lg:flex-row
             lg:items-center 
@@ -49,10 +56,10 @@ export default function SearchBar({ onSearch }: SearchBarProps) {
                 items-center 
                 gap-2
                 py-2
-                lg:flex-[2]
+                lg:flex-[3]
                 lg:px-3"
         >
-          <MapPin size={20} className="text-white" />
+          <MapPin size={20} className="shrink-0 text-white" />
           <input
             type="text"
             value={query}
@@ -60,7 +67,6 @@ export default function SearchBar({ onSearch }: SearchBarProps) {
             placeholder="Where would you like to go?"
             aria-label="Destination or keyword"
             className="
-                        min-w-0 
                         w-full 
                         bg-transparent 
                         text-white 
@@ -75,10 +81,10 @@ export default function SearchBar({ onSearch }: SearchBarProps) {
                 items-center 
                 gap-2
                 py-2
-                lg:flex-[2]
+                lg:flex-[1]
                 lg:px-3"
         >
-          <UsersRound size={20} className="text-white" />
+          <UsersRound size={20} className="shrink-0 text-white" />
           <input
             type="number"
             min={1}
@@ -89,6 +95,7 @@ export default function SearchBar({ onSearch }: SearchBarProps) {
             className="
                         min-w-0 
                         w-full 
+                        text-ellipsis
                         bg-transparent 
                         text-white 
                         placeholder-white 
@@ -107,7 +114,7 @@ export default function SearchBar({ onSearch }: SearchBarProps) {
                     bg-teal-900 
                     text-white
                     hover:bg-teal-950
-                    ml-2
+                    lg:ml-2
                     lg:h-10 
                     lg:w-10 
                     lg:shrink-0 

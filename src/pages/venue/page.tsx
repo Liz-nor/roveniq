@@ -18,8 +18,7 @@ import { BookingCalendar } from '../../components/features/venues/BookingCalenda
 import { createBooking } from '../../api/bookings';
 import { useAuthStore } from '../../lib/authStore';
 import { AuthError } from '../../lib/api';
-import { isVenueAvailable } from '../../lib/bookingDates';
-import { differenceInCalendarDays } from 'date-fns';
+import { isVenueAvailable, nightsBetween } from '../../lib/bookingDates';
 
 export default function VenuePage() {
   const { venueId } = useParams({ strict: false }) as { venueId: string };
@@ -31,7 +30,7 @@ export default function VenuePage() {
   const [dates, setDates] = useState<DateRange>();
   const nights =
     dates?.from && dates?.to
-      ? differenceInCalendarDays(dates.to, dates.from)
+      ? nightsBetween(dates.from, dates.to)
       : 0;
   const totalPrice = nights * (venue?.price ?? 0);
   const [guests, setGuests] = useState(1);

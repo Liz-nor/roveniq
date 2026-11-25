@@ -5,15 +5,16 @@ import {
   Outlet,
   redirect,
 } from '@tanstack/react-router';
+import { lazyRouteComponent } from '@tanstack/react-router';
 import { Toaster } from 'sonner';
 import AuthLayout from '../components/layout/AuthLayout';
 import Header from '../components/layout/Header';
 import Home from '../pages/home/page';
 import VenuesPage from '../pages/venues/page';
 import VenuePage from '../pages/venue/page';
-import ProfilePage from '../pages/profile/page';
-import PublicProfilePage from '../pages/public-profile/page';
+import AboutPage from '../pages/about/page';
 import { useAuthStore } from '../lib/authStore';
+import { parseVenueListSearch } from '../lib/venueFilters';
 
 const rootRoute = createRootRoute({
   component: () => (
@@ -29,6 +30,7 @@ const rootRoute = createRootRoute({
 const homeRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
+  validateSearch: parseVenueListSearch,
   component: Home,
 });
 
@@ -41,8 +43,15 @@ const venueRoute = createRoute({
 const venuesRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/venues',
+  validateSearch: parseVenueListSearch,
   component: VenuesPage,
 });
+const aboutRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/about',
+  component: AboutPage,
+});
+// Profile route requires authentication as well
 const profileRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/profile',
@@ -51,9 +60,9 @@ const profileRoute = createRoute({
       throw redirect({ to: '/login' });
     }
   },
-  component: ProfilePage,
+  component: lazyRouteComponent(() => import('../pages/profile/page')),
 });
-
+// Public profile route requires authentication as well
 const publicProfileRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/profiles/$profileName',
@@ -62,7 +71,7 @@ const publicProfileRoute = createRoute({
       throw redirect({ to: '/login' });
     }
   },
-  component: PublicProfilePage,
+  component: lazyRouteComponent(() => import('../pages/public-profile/page')),
 });
 // Shared layout stays mounted between /login and /register so the panel can slide.
 const authRoute = createRoute({
@@ -87,6 +96,7 @@ export const router = createRouter({
     venueRoute,
     authRoute.addChildren([loginRoute, registerRoute]),
     venuesRoute,
+    aboutRoute,
     profileRoute,
     publicProfileRoute,
   ]),

@@ -1,21 +1,27 @@
 import { useState } from 'react';
-import { useNavigate } from '@tanstack/react-router';
+import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useAuthStore } from '../../lib/authStore';
 import HeroSection from '../../components/features/home/HeroSection';
 import TopRatedVenue from '../../components/features/home/TopRatedVenue';
 import ShowcaseVenues from '../../components/features/home/Venues';
-import { emptyFilters, type SearchFilters } from '../../lib/venueFilters';
+import {
+  filtersFromSearch,
+  searchFromFilters,
+  type SearchFilters,
+  type VenueListSearch,
+} from '../../lib/venueFilters';
 import { BecomeVenueManager } from '../../components/features/home/BecomeVenueManager';
 import Footer from '../../components/layout/Footer';
 
 export default function HomePage() {
-  const [filters, setFilters] = useState<SearchFilters>(emptyFilters);
+  const search = useSearch({ strict: false }) as VenueListSearch;
   const [isManagerModalOpen, setIsManagerModalOpen] = useState(false);
   const user = useAuthStore((state) => state.user);
   const navigate = useNavigate();
 
+  // The search goes in the URL so it is still there after visiting a venue.
   function handleSearch(next: SearchFilters) {
-    setFilters(next);
+    navigate({ to: '.', search: searchFromFilters(next), resetScroll: false });
     document.getElementById('venues')?.scrollIntoView({ behavior: 'smooth' });
   }
 
@@ -28,10 +34,13 @@ export default function HomePage() {
   }
   return (
     <>
-      <HeroSection onSearch={handleSearch} />
+      <HeroSection
+        onSearch={handleSearch}
+        initialFilters={filtersFromSearch(search)}
+      />
       <TopRatedVenue />
 
-      <ShowcaseVenues filters={filters} />
+      <ShowcaseVenues />
       <section className="container mx-auto my-16 px-4">
         <div className="grid overflow-hidden rounded-2x1 bg-muted-background md:grid-cols-2">
           {/* Image */}

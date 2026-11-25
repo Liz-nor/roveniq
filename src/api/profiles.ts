@@ -1,26 +1,6 @@
 import { authFetch } from '../lib/api';
 import type { Venue } from './venues';
-
-export interface Booking {
-  id: string;
-  dateFrom: string;
-  dateTo: string;
-  guests: number;
-  venue?: Venue;
-}
-
-export interface PublicProfile {
-  name: string;
-  email?: string;
-  bio: string | null;
-  avatar: { url: string; alt: string } | null;
-  banner: { url: string; alt: string } | null;
-  venueManager: boolean;
-}
-
-export interface PublicProfileWithVenues extends PublicProfile {
-  venues?: Venue[];
-}
+import type { Booking, Media, Profile } from './types';
 
 async function getProfileData<T>(
   path: string,
@@ -37,7 +17,7 @@ async function getProfileData<T>(
 
 // The Noroff API requires a token and API key even for viewing other profiles.
 export function getPublicProfile(name: string, accessToken: string | null) {
-  return getProfileData<PublicProfile>(
+  return getProfileData<Profile>(
     `/profiles/${encodeURIComponent(name)}`,
     accessToken,
     'Profile not found',
@@ -63,32 +43,20 @@ export function getProfileBookings(name: string, accessToken: string) {
   );
 }
 
+// Includes each venue's bookings (with the guest), so managers can see who is coming.
 export function getProfileVenues(name: string, accessToken: string) {
   return getProfileData<Venue[]>(
-    `/profiles/${encodeURIComponent(name)}/venues`,
+    `/profiles/${encodeURIComponent(name)}/venues?_bookings=true`,
     accessToken,
     'Failed to fetch your venues',
   );
 }
 
-export interface ProfileMedia {
-  url: string;
-  alt?: string;
-}
-
 export interface ProfileUpdate {
   bio?: string;
-  avatar?: ProfileMedia;
-  banner?: ProfileMedia;
-}
-
-export interface UpdatedProfile {
-  name: string;
-  email: string;
-  bio: string | null;
-  avatar: { url: string; alt: string } | null;
-  banner: { url: string; alt: string } | null;
-  venueManager: boolean;
+  avatar?: Media;
+  banner?: Media;
+  venueManager?: boolean;
 }
 
 // Name and email cannot be changed through the Noroff API; only bio, avatar,
@@ -97,7 +65,8 @@ export async function updateProfile(
   name: string,
   accessToken: string,
   update: ProfileUpdate,
-): Promise<UpdatedProfile> {
+  fallbackError = 'Failed to update profile',
+): Promise<Profile> {
   const response = await authFetch(
     `/profiles/${encodeURIComponent(name)}`,
     accessToken,
@@ -109,37 +78,22 @@ export async function updateProfile(
 
   if (!response.ok) {
     const error = await response.json().catch(() => null);
-    throw new Error(error?.errors?.[0]?.message || 'Failed to update profile');
+    throw new Error(error?.errors?.[0]?.message || fallbackError);
   }
 
   const json = await response.json();
-  return json.data as UpdatedProfile;
+  return json.data as Profile;
 }
 
 export async function becomeVenueManager(
   name: string,
   accessToken: string,
 ): Promise<boolean> {
-  const response = await authFetch(
-    `/profiles/${encodeURIComponent(name)}`,
+  const profile = await updateProfile(
+    name,
     accessToken,
-    {
-      method: 'PUT',
-      body: JSON.stringify({
-        venueManager: true,
-      }),
-    },
+    { venueManager: true },
+    'Failed to become venue manager',
   );
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => null);
-
-    throw new Error(
-      error?.errors?.[0]?.message || 'Failed to become venue manager',
-    );
-  }
-
-  const json = await response.json();
-
-  return json.data.venueManager;
+  return profile.venueManager;
 }

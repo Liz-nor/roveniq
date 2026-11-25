@@ -1,4 +1,8 @@
 AI used: ChatGPT
+Date: 07.11.2026
+Purpose: Understanding the useProfileData hook for fetching profile data.
+Outcome: Explanation of the generic type, authentication state, and how the hook trakcs loading and errors.
+
 Date: 15.11.2026
 Purpose: Ensure the calendar only opens when the user clicks the date input or calendar button.
 Outcome: Fixed the dialog state logic so the calendar remains closed on initial page load and opens when requested.
@@ -15,9 +19,33 @@ Outcome: Used the native dialog's onCancel and onClose events to synchronize the
 Purpose: Ensure selected dates are displayed correctly in the booking form.
 Outcome: Indentified the need to lift the selected date range state to the parent component and pass it to the calendar and form through props.
 
-Purpose: Allow users to save venues.
-Outcome: Designed 
+Date: 24.11.2026
+Purpose: While building I got a notification about Vite's chunk size warning.
+Outcome: Suggested using lazy routering to prevent website downloading unused pages. Fixed and ran build again with much smaller result.
 
+AI used: Claude
+Date: 14.11.2026
+Purpose: Venues card icons not showing right color
+Outcome: Icon not names correctly. Used class names icon-text and text-color-icon which was incorrect. Needed to be changed to text-icon to work.
 
+Date: 18.11.2026
+Puropse: After deleting or editing the venue, the page was reloading.
+Outcome: Suggested fetching instead of reloading the whole browser.
 
+Date: 19.11.2026
+Purpose: Bug where venues no longer could be added to favorites
+Outcome: Home page venue list had been given the same setting as the "My venues" list on the profile page. This hid the heart button on the cards and showed "Edit Venue" where "Book Now" should be.
+
+Date: 24.11.2026
+Purpose: Help with fixing list and search to cover every venue.
+Outcome: Pointing out that when searching, all venues are fetched once and filtered, so can still search by city and country. Also suggested changes to the "Loved by travelers" section so it looked at the whole API and not just on the first page.
+
+Purpose: Fixing a bug where going back from a venue rsset the list to page 1.
+Outcome: Pointed out the page number and search to be saved in the URL, so the back button retuns to the same page and search.
+
+Purpose: The text on searchbar seemed to be cut off when scaling down.
+Outcome: Changed settings to stretch, while increasing and decreasing the flex on large screen.
+
+Attributions:
 https://daypicker.dev/start
+https://coolors.co/360568-5b2a86-7785ac-9ac6c5-a5e6ba

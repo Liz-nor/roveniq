@@ -1,13 +1,10 @@
 import { DayPicker, type DateRange } from 'react-day-picker';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { format, parse, startOfDay, subDays } from 'date-fns';
-type Booking = {
-  dateFrom: string;
-  dateTo: string;
-};
+import type { BookingDates } from '../../../api/types';
 
 type BookingCalendarProps = {
-  bookings: Booking[];
+  bookings: BookingDates[];
   selected: DateRange | undefined;
   onSelect: (range: DateRange | undefined) => void;
 };
@@ -17,7 +14,7 @@ type BookingCalendarProps = {
 function toLocalDay(iso: string) {
   return parse(iso.slice(0, 10), 'yyyy-MM-dd', new Date());
 }
-
+// Format the selected date range for display in the button
 function formatRange(range: DateRange | undefined) {
   if (!range?.from) return 'Please select your dates';
   if (!range.to)

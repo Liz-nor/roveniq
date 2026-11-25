@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from '@tanstack/react-router';
 import { getPublicProfile, getPublicProfileVenues } from '../../api/profiles';
-import type { PublicProfile } from '../../api/profiles';
+import type { Profile } from '../../api/types';
 import type { Venue } from '../../api/venues';
 import { VenueCard } from '../../components/features/home/Venues';
 import { useAuthStore } from '../../lib/authStore';
@@ -11,7 +11,7 @@ export default function PublicProfilePage() {
     profileName: string;
   };
   const accessToken = useAuthStore((state) => state.accessToken);
-  const [profile, setProfile] = useState<PublicProfile | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
   const [venues, setVenues] = useState<Venue[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

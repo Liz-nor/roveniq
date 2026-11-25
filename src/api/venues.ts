@@ -1,27 +1,25 @@
 import { BASE_URL } from '../lib/config';
 import { authFetch } from '../lib/api';
+import type { BookingDates, Media, Profile } from './types';
 
 export interface Venue {
   id: string;
   name: string;
   description: string;
-  media: { url: string; alt: string }[];
+  media: Media[];
   price: number;
   maxGuests: number;
   rating: number;
-  owner?: {
-    name: string;
-    email: string;
-    bio: string | null;
-    avatar: { url: string; alt: string } | null;
-    banner: { url: string; alt: string } | null;
-    venueManager: boolean;
-  };
-  bookings?: {
+  owner?: Profile;
+  bookings?: (BookingDates & {
     id: string;
-    dateFrom: string;
-    dateTo: string;
-  }[];
+    guests?: number;
+    // The guest who made the booking. Included with _bookings=true.
+    customer?: {
+      name: string;
+      avatar: Media | null;
+    };
+  })[];
   meta: {
     wifi: boolean;
     parking: boolean;
@@ -39,14 +37,65 @@ export interface Venue {
   };
 }
 
-export async function getVenues(): Promise<Venue[]> {
-  const response = await fetch(`${BASE_URL}/venues`);
+export interface PageMeta {
+  currentPage: number;
+  pageCount: number;
+  totalCount: number;
+  isLastPage: boolean;
+}
+
+export interface VenueListOptions {
+  page?: number;
+  limit?: number;
+  sort?: keyof Venue | 'created';
+  sortOrder?: 'asc' | 'desc';
+}
+
+// The API returns at most 100 venues per request.
+const MAX_LIMIT = 100;
+
+// Fetch one page of venues. The meta object says how many pages there are.
+export async function getVenues({
+  page = 1,
+  limit = MAX_LIMIT,
+  sort,
+  sortOrder,
+}: VenueListOptions = {}): Promise<{ data: Venue[]; meta: PageMeta }> {
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+    _owner: 'true',
+  });
+  if (sort) params.set('sort', sort);
+  if (sortOrder) params.set('sortOrder', sortOrder);
+
+  const response = await fetch(`${BASE_URL}/venues?${params}`);
 
   if (!response.ok) {
     throw new Error('Failed to fetch venues');
   }
-  const json = await response.json();
-  return json.data;
+  return response.json();
+}
+
+// Every venue, fetched once and kept for the rest of the visit.
+// Used by search so it covers all venues, not just the first page.
+let allVenuesRequest: Promise<Venue[]> | null = null;
+
+export function getAllVenues(): Promise<Venue[]> {
+  allVenuesRequest ??= (async () => {
+    const first = await getVenues({ page: 1 });
+    const rest = await Promise.all(
+      Array.from({ length: first.meta.pageCount - 1 }, (_, index) =>
+        getVenues({ page: index + 2 }),
+      ),
+    );
+    return [first, ...rest].flatMap((result) => result.data);
+  })().catch((error) => {
+    // Let the next search try again instead of reusing the failure.
+    allVenuesRequest = null;
+    throw error;
+  });
+  return allVenuesRequest;
 }
 // Fetch a single venue by ID, including owner and bookings information
 export async function getVenue(id: string): Promise<Venue> {
@@ -56,20 +105,6 @@ export async function getVenue(id: string): Promise<Venue> {
 
   if (!response.ok) {
     throw new Error('Failed to fetch venue');
-  }
-  const json = await response.json();
-  return json.data;
-}
-// Fetch bookings for a single venue by ID
-export async function getVenueBookings(
-  id: string,
-): Promise<{ bookings: Venue['bookings'] }> {
-  const response = await fetch(
-    `${BASE_URL}/venues/${encodeURIComponent(id)}?_bookings=true`,
-  );
-
-  if (!response.ok) {
-    throw new Error('Failed to fetch venue bookings');
   }
   const json = await response.json();
   return json.data;
@@ -88,6 +123,8 @@ export async function createVenue(
   if (!response.ok) {
     throw new Error('Failed to create venue');
   }
+  // The cached venue list used by search is now out of date.
+  allVenuesRequest = null;
   const json = await response.json();
   return json.data;
 }
@@ -106,6 +143,7 @@ export async function updateVenue(
   if (!response.ok) {
     throw new Error('Failed to update venue');
   }
+  allVenuesRequest = null;
   const json = await response.json();
   return json.data;
 }
@@ -123,4 +161,5 @@ export async function deleteVenue(
   if (!response.ok) {
     throw new Error('Failed to delete venue');
   }
+  allVenuesRequest = null;
 }

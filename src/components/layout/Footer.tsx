@@ -1,6 +1,6 @@
 export default function Footer() {
   return (
-    <footer className="bg-muted-background p-4 text-center text-neutral-700 border-t">
+    <footer className="bg-muted-background p-4 text-center text-neutral-700 border-t grow-1">
       <div>
         <p>Follow us on social media:</p>
         <div className="flex justify-center gap-4 mt-2">

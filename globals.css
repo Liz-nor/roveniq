@@ -127,7 +127,6 @@
   --color-button-tertiary: var(--color-terracotta-500);
   --color-button-tertiary-hover: var(--color-terracotta-400);
   --color-button-tertiary-text: var(--color-neutral-50);
-  --color-button-tertiary-border: var(--color-terracotta-500);
   --color-text: var(--color-neutral-900);
   --color-button-primary-text: var(--color-neutral-50);
   --color-heading: var(--color-neutral-50);
@@ -160,6 +159,7 @@
   color: var(--color-button-secondary-text);
   border: none;
   padding: 0.5rem 1rem;
+  margin: 0.5rem 0;
   border-radius: 0.25rem;
   cursor: pointer;
   transition: background-color 0.3s ease;

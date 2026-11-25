@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from '@tanstack/react-router';
+import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import {
   Star,
   MapPin,
@@ -10,11 +10,12 @@ import {
   Car,
   Utensils,
 } from 'lucide-react';
-import { getVenues, type Venue } from '../../../api/venues';
+import { getAllVenues, getVenues, type Venue } from '../../../api/venues';
 import {
   filterVenues,
   hasActiveFilters,
   type SearchFilters,
+  type VenueListSearch,
 } from '../../../lib/venueFilters';
 import Pagination from '../../ui/Pagination';
 import { useFavoritesStore } from '../../../store/favoritesStore';
@@ -134,41 +135,92 @@ export function VenueCard({
     </div>
   );
 }
-// ShowcaseVenues component displays a list of venues with search and pagination functionality.
-export default function ShowcaseVenues({
-  filters,
-}: {
-  filters: SearchFilters;
-}) {
-  const [venues, setVenues] = useState<Venue[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [page, setPage] = useState(1);
-  const [searchedFilters, setSearchedFilters] = useState(filters);
+// When you search, the API's own search is not sufficient, so the code gathers all venues, filters them, and then picks the page to display.
+interface VenueListResult {
+  key: string;
+  venues: Venue[];
+  totalPages: number;
+  totalCount: number;
+  error: string | null;
+}
 
-  useEffect(() => {
-    getVenues()
-      .then(setVenues)
-      .catch((err: Error) => setError(err.message))
-      .finally(() => setIsLoading(false));
-  }, []);
-
-  // A new search starts again from page 1
-  if (filters !== searchedFilters) {
-    setSearchedFilters(filters);
-    setPage(1);
+// Browsing asks the API for one page at a time. Searching filters every venue,
+// because the API's own search only looks at name and description, not location.
+async function loadVenues(filters: SearchFilters, page: number) {
+  if (hasActiveFilters(filters)) {
+    const matches = filterVenues(await getAllVenues(), filters);
+    return {
+      venues: matches.slice(
+        (page - 1) * VENUES_PER_PAGE,
+        page * VENUES_PER_PAGE,
+      ),
+      totalPages: Math.ceil(matches.length / VENUES_PER_PAGE),
+      totalCount: matches.length,
+    };
   }
 
-  const isSearching = hasActiveFilters(filters);
-  const matchingVenues = isSearching ? filterVenues(venues, filters) : venues;
-  const totalPages = Math.ceil(matchingVenues.length / VENUES_PER_PAGE);
-  const shownVenues = matchingVenues.slice(
-    (page - 1) * VENUES_PER_PAGE,
-    page * VENUES_PER_PAGE,
-  );
+  const { data, meta } = await getVenues({ page, limit: VENUES_PER_PAGE });
+  return {
+    venues: data,
+    totalPages: meta.pageCount,
+    totalCount: meta.totalCount,
+  };
+}
+
+// ShowcaseVenues component displays a list of venues with search and pagination functionality.
+// The page and search come from the URL, so they survive going to a venue and back.
+export default function ShowcaseVenues() {
+  const search = useSearch({ strict: false }) as VenueListSearch;
+  const navigate = useNavigate();
+  const [result, setResult] = useState<VenueListResult | null>(null);
+
+  const page = search.page ?? 1;
+  const query = search.q ?? '';
+  const guests = search.guests ?? 0;
+  const isSearching = hasActiveFilters({ query, guests });
+  // Identifies the request, so we know when the shown result is out of date.
+  const requestKey = `${query}|${guests}|${page}`;
+
+  useEffect(() => {
+    let ignore = false;
+    loadVenues({ query, guests }, page)
+      .then((loaded) => {
+        if (!ignore) setResult({ ...loaded, key: requestKey, error: null });
+      })
+      .catch((err: Error) => {
+        if (!ignore) {
+          setResult({
+            key: requestKey,
+            venues: [],
+            totalPages: 0,
+            totalCount: 0,
+            error: err.message,
+          });
+        }
+      });
+    return () => {
+      ignore = true;
+    };
+  }, [query, guests, page, requestKey]);
+
+  const isLoading = result?.key !== requestKey;
+  const error = isLoading ? null : result.error;
+  const shownVenues = result?.venues ?? [];
+  const totalPages = result?.totalPages ?? 0;
+  const matchCount = result?.totalCount ?? 0;
 
   function handlePageChange(nextPage: number) {
-    setPage(nextPage);
+    // replace: paging doesn't fill up the history, but the URL still holds the
+    // page, so the back button from a venue lands here again.
+    navigate({
+      to: '.',
+      search: (prev: VenueListSearch) => ({
+        ...prev,
+        page: nextPage > 1 ? nextPage : undefined,
+      }),
+      replace: true,
+      resetScroll: false,
+    });
     document.getElementById('venues')?.scrollIntoView({ behavior: 'smooth' });
   }
 
@@ -177,7 +229,7 @@ export default function ShowcaseVenues({
       <div className="container mx-auto px-4">
         <h2 className="text-2xl font-bold text-neutral-900 mb-6">
           {isSearching
-            ? `Search results (${matchingVenues.length})`
+            ? `Search results${isLoading ? '' : ` (${matchCount})`}`
             : 'Explore Venues'}
         </h2>
         {isLoading && <p className="text-neutral-700">Loading venues...</p>}

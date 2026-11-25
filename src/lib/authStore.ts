@@ -1,10 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-
-export interface Media {
-    url: string;
-    alt: string;
-}
+import type { Media } from '../api/types';
 
 export interface AuthUser {
     name: string;

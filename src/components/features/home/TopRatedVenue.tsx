@@ -4,18 +4,20 @@ import { Link } from '@tanstack/react-router';
 import { Star } from 'lucide-react';
 
 export default function ShowcaseVenues() {
-  const [venues, setVenues] = useState<Venue[]>([]);
-  const topRatedVenues = [...venues]
-    .sort((a, b) => b.rating - a.rating)
-    .slice(0, 6);
+  const [topRatedVenues, setTopRatedVenues] = useState<Venue[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  // Fetch top rated venues on component mount
+  // Fetch top rated venues on component mount. The API sorts, so this
+  // looks at every venue rather than only the first page.
   useEffect(() => {
     async function fetchVenues() {
       try {
-        const data = await getVenues();
-        setVenues(data);
+        const { data } = await getVenues({
+          limit: 6,
+          sort: 'rating',
+          sortOrder: 'desc',
+        });
+        setTopRatedVenues(data);
       } catch {
         setError('Could not load venues.');
       } finally {

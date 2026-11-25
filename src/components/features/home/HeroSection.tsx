@@ -3,8 +3,10 @@ import type { SearchFilters } from '../../../lib/venueFilters';
 
 export default function HeroSection({
   onSearch,
+  initialFilters,
 }: {
   onSearch: (filters: SearchFilters) => void;
+  initialFilters?: SearchFilters;
 }) {
   return (
     <section className="relative flex min-h-[70vh] items-center text-left overflow-hidden">
@@ -24,7 +26,7 @@ export default function HeroSection({
           From mountain cabins to seaside villas, find the perfect stay for your
           next adventure.
         </p>
-        <SearchBar onSearch={onSearch} />
+        <SearchBar onSearch={onSearch} initialFilters={initialFilters} />
       </div>
     </section>
   );
