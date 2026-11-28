@@ -147,8 +147,8 @@ export default function LoginForm({ active }: { active: boolean }) {
 
   return (
     <section
-      className={`col-start-1 row-start-1 p-10 transition-opacity duration-500 ${
-        active ? 'opacity-100' : 'pointer-events-none opacity-0'
+      className={`col-start-1 row-start-2 p-6 transition-opacity duration-500 md:row-start-1 md:p-10 ${
+        active ? 'opacity-100' : 'pointer-events-none opacity-0 max-md:hidden'
       }`}
       aria-hidden={!active}
       inert={!active}

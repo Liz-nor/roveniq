@@ -11,7 +11,7 @@ import {
 import { login, register } from '../../api/auth';
 import { useAuthStore } from '../../lib/authStore';
 import { publicImageUrl } from '../../lib/config';
-import {toast} from 'sonner';
+import { toast } from 'sonner';
 
 // Options for avatar and banner images
 const avatarOptions = [
@@ -106,7 +106,9 @@ export default function RegisterForm({ active }: { active: boolean }) {
     const password = String(formData.get('password') ?? '');
     // Validate name, email, and password */
     if (!nameSchema.safeParse(name).success) {
-      setError('Name must be at least 2 characters: letters, numbers and underscores only.');
+      setError(
+        'Name must be at least 2 characters: letters, numbers and underscores only.',
+      );
       return;
     }
     if (!emailSchema.safeParse(email).success) {
@@ -117,19 +119,33 @@ export default function RegisterForm({ active }: { active: boolean }) {
       setError('Password must be at least 8 characters.');
       return;
     }
-    if (selectedAvatar === CUSTOM_URL && !urlSchema.safeParse(avatarUrl).success) {
-      setError('Please enter a valid profile image URL, starting with http:// or https://.');
+    if (
+      selectedAvatar === CUSTOM_URL &&
+      !urlSchema.safeParse(avatarUrl).success
+    ) {
+      setError(
+        'Please enter a valid profile image URL, starting with http:// or https://.',
+      );
       return;
     }
-    if (selectedBanner === CUSTOM_URL && !urlSchema.safeParse(bannerUrl).success) {
-      setError('Please enter a valid banner image URL, starting with http:// or https://.');
+    if (
+      selectedBanner === CUSTOM_URL &&
+      !urlSchema.safeParse(bannerUrl).success
+    ) {
+      setError(
+        'Please enter a valid banner image URL, starting with http:// or https://.',
+      );
       return;
     }
 
     const avatar =
-      selectedAvatar === CUSTOM_URL ? avatarUrl : publicImageUrl(selectedAvatar);
+      selectedAvatar === CUSTOM_URL
+        ? avatarUrl
+        : publicImageUrl(selectedAvatar);
     const banner =
-      selectedBanner === CUSTOM_URL ? bannerUrl : publicImageUrl(selectedBanner);
+      selectedBanner === CUSTOM_URL
+        ? bannerUrl
+        : publicImageUrl(selectedBanner);
 
     setError(null);
     setIsSubmitting(true);
@@ -148,7 +164,8 @@ export default function RegisterForm({ active }: { active: boolean }) {
       toast.success('Welcome to roveniq! Your account has been created!');
       navigate({ to: '/profile' });
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Registration failed';
+      const message =
+        err instanceof Error ? err.message : 'Registration failed';
       setError(message);
       toast.error(message);
     } finally {
@@ -158,8 +175,8 @@ export default function RegisterForm({ active }: { active: boolean }) {
 
   return (
     <section
-      className={`col-start-2 row-start-1 p-10 transition-opacity duration-500 ${
-        active ? 'opacity-100' : 'pointer-events-none opacity-0'
+      className={`col-start-1 row-start-2 p-6 transition-opacity duration-500 md:col-start-2 md:row-start-1 md:p-10 ${
+        active ? 'opacity-100' : 'pointer-events-none opacity-0 max-md:hidden'
       }`}
       aria-hidden={!active}
       inert={!active}
