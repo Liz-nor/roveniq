@@ -11,7 +11,6 @@ import {
   type VenueListSearch,
 } from '../../lib/venueFilters';
 import { BecomeVenueManager } from '../../components/features/home/BecomeVenueManager';
-import Footer from '../../components/layout/Footer';
 
 export default function HomePage() {
   const search = useSearch({ strict: false }) as VenueListSearch;
@@ -87,7 +86,6 @@ export default function HomePage() {
         isOpen={isManagerModalOpen}
         onClose={() => setIsManagerModalOpen(false)}
       />
-      <Footer />
     </>
   );
 }

@@ -9,6 +9,7 @@ import { lazyRouteComponent } from '@tanstack/react-router';
 import { Toaster } from 'sonner';
 import AuthLayout from '../components/layout/AuthLayout';
 import Header from '../components/layout/Header';
+import Footer from '../components/layout/Footer';
 import Home from '../pages/home/page';
 import VenuesPage from '../pages/venues/page';
 import VenuePage from '../pages/venue/page';
@@ -17,13 +18,19 @@ import { useAuthStore } from '../lib/authStore';
 import { parseVenueListSearch } from '../lib/venueFilters';
 
 const rootRoute = createRootRoute({
+  notFoundComponent: lazyRouteComponent(
+    () => import('../components/layout/NotFoundPage'),
+  ),
   component: () => (
-    <>
+    <div className="flex min-h-screen flex-col">
       <Header />
-      <Outlet />
+      <div className="flex-1">
+        <Outlet />
+      </div>
+      <Footer />
 
       <Toaster position="bottom-center" richColors />
-    </>
+    </div>
   ),
 });
 
@@ -46,11 +53,13 @@ const venuesRoute = createRoute({
   validateSearch: parseVenueListSearch,
   component: VenuesPage,
 });
+
 const aboutRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/about',
   component: AboutPage,
 });
+
 // Profile route requires authentication as well
 const profileRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -62,6 +71,7 @@ const profileRoute = createRoute({
   },
   component: lazyRouteComponent(() => import('../pages/profile/page')),
 });
+
 // Public profile route requires authentication as well
 const publicProfileRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -73,6 +83,7 @@ const publicProfileRoute = createRoute({
   },
   component: lazyRouteComponent(() => import('../pages/public-profile/page')),
 });
+
 // Shared layout stays mounted between /login and /register so the panel can slide.
 const authRoute = createRoute({
   getParentRoute: () => rootRoute,

@@ -159,7 +159,12 @@ async function loadVenues(filters: SearchFilters, page: number) {
     };
   }
 
-  const { data, meta } = await getVenues({ page, limit: VENUES_PER_PAGE });
+  const { data, meta } = await getVenues({
+    page,
+    limit: VENUES_PER_PAGE,
+    sort: 'created',
+    sortOrder: 'desc',
+  });
   return {
     venues: data,
     totalPages: meta.pageCount,
@@ -232,7 +237,7 @@ export default function ShowcaseVenues() {
             ? `Search results${isLoading ? '' : ` (${matchCount})`}`
             : 'Explore Venues'}
         </h2>
-        {isLoading && <p className="text-neutral-700">Loading venues...</p>}
+        {isLoading &&<p className="text-neutral-700">Loading venues...</p>}
         {error && <p className="text-red-600">{error}</p>}
         {isSearching && !isLoading && shownVenues.length === 0 && (
           <p className="text-neutral-700">

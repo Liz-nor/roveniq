@@ -1,7 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { CalendarCheck, Home, Search } from 'lucide-react';
 import { useAuthStore } from '../../lib/authStore';
-import Footer from '../../components/layout/Footer';
 
 const steps = [
   {
@@ -78,7 +77,6 @@ export default function AboutPage() {
           </div>
         </section>
       </main>
-      <Footer />
     </>
   );
 }

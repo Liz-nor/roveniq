@@ -190,7 +190,7 @@ export default function LoginForm({ active }: { active: boolean }) {
         />
         <AlternativeAuth mode="login" />
         <p className="text-text mb-4 hover:underline cursor-pointer hover:text-terracotta-500">
-          Forgot password?
+          Forgot your password?
         </p>
         {error && (
           <p

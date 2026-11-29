@@ -29,9 +29,7 @@ export default function VenuePage() {
   const [error, setError] = useState<string | null>(null);
   const [dates, setDates] = useState<DateRange>();
   const nights =
-    dates?.from && dates?.to
-      ? nightsBetween(dates.from, dates.to)
-      : 0;
+    dates?.from && dates?.to ? nightsBetween(dates.from, dates.to) : 0;
   const totalPrice = nights * (venue?.price ?? 0);
   const [guests, setGuests] = useState(1);
   const [isBooking, setIsBooking] = useState(false);
@@ -119,59 +117,92 @@ export default function VenuePage() {
   return (
     <section className="py-12">
       <div className="container mx-auto px-4">
+        <h1 className="text-3xl font-bold text-neutral-900 mb-6">
+          {venue.name}
+        </h1>
         <VenueGallery images={venue.media} />
-        <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="grid mt-6 gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div className="min-w-0">
-            <h1 className="text-3xl font-bold text-neutral-900">
-              {venue.name}
-            </h1>
-            <p className="text-2xl font-semibold text-neutral-900">
-              ${venue.price}
-              <span className="text-sm font-normal text-stone-600">
-                {' '}
-                / night
+            {/* Location · rating */}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-neutral-700">
+              <span className="flex items-center gap-2">
+                <MapPin size={20} className="text-accent shrink-0" />
+                {location || 'Location not specified'}
               </span>
-            </p>
-            <div className="flex items-center gap-1">
-              <Star size={20} className="text-[#FFD700] fill-current" />
-              <span className="text-neutral-700">{venue.rating}/5</span>
+              <span aria-hidden="true">·</span>
+              <span className="flex items-center gap-1">
+                <Star size={20} className="text-[#FFD700] fill-current" />
+                {venue.rating > 0 ? `${venue.rating}/5` : 'No reviews yet'}
+              </span>
             </div>
-          </div>
-          <div className="flex items-center gap-2 mb-4">
-            <MapPin size={20} className="text-accent" />
-            <p className="text-neutral-700">
-              {location || 'Location not specified'}
-            </p>
-          </div>
-          <p className="text-neutral-700 mb-6">{venue.description}</p>
 
-          <div className="flex flex-wrap items-center gap-6 mb-6">
-            <div className="flex items-center gap-2">
-              <UsersRound size={20} className="text-accent" />
-              <p className="text-neutral-700">Guests {venue.maxGuests}</p>
-            </div>
-            {venue.meta.wifi && (
-              <div className="flex items-center gap-2">
-                <Wifi size={20} className="text-accent" />
-                <span className="text-neutral-700">Wifi</span>
-              </div>
-            )}
-            {venue.meta.pets && (
-              <div className="flex items-center gap-2">
-                <PawPrint size={20} className="text-accent" />
-                <span className="text-neutral-700">Pets allowed</span>
-              </div>
-            )}
-            {venue.meta.breakfast && (
-              <div className="flex items-center gap-2">
-                <Utensils size={20} className="text-accent" />
-                <span className="text-neutral-700">Breakfast</span>
-              </div>
-            )}
-            {venue.meta.parking && (
-              <div className="flex items-center gap-2">
-                <Car size={20} className="text-accent" />
-                <span className="text-neutral-700">Parking</span>
+            <p className="mt-6 text-neutral-700">{venue.description}</p>
+
+            {/* Guests · amenities */}
+            <ul className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-y border-stone-200 py-4 text-neutral-700">
+              <li className="flex items-center gap-2">
+                <UsersRound size={20} className="text-accent" />
+                Up to {venue.maxGuests} guests
+              </li>
+              {venue.meta.wifi && (
+                <li className="flex items-center gap-2">
+                  <Wifi size={20} className="text-accent" />
+                  Wifi
+                </li>
+              )}
+              {venue.meta.pets && (
+                <li className="flex items-center gap-2">
+                  <PawPrint size={20} className="text-accent" />
+                  Pets allowed
+                </li>
+              )}
+              {venue.meta.breakfast && (
+                <li className="flex items-center gap-2">
+                  <Utensils size={20} className="text-accent" />
+                  Breakfast included
+                </li>
+              )}
+              {venue.meta.parking && (
+                <li className="flex items-center gap-2">
+                  <Car size={20} className="text-accent" />
+                  Parking
+                </li>
+              )}
+            </ul>
+
+            {venue.owner && (
+              <div className="mt-6 rounded-xl border border-neutral-200 p-6">
+                <h2 className="mb-4 text-xl font-semibold text-neutral-900">
+                  Hosted by {venue.owner.name}
+                </h2>
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-4">
+                    {venue.owner.avatar && (
+                      <img
+                        src={venue.owner.avatar.url}
+                        alt={venue.owner.avatar.alt || venue.owner.name}
+                        className="size-16 rounded-full object-cover"
+                      />
+                    )}
+                    <div>
+                      <p className="font-semibold text-neutral-900 hidden md:inline">
+                        {venue.owner.name}
+                      </p>
+                      {venue.owner.bio && (
+                        <p className="text-sm text-neutral-600">
+                          {venue.owner.bio}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <Link
+                    to="/profiles/$profileName"
+                    params={{ profileName: venue.owner.name }}
+                    className="buttonSecondary whitespace-nowrap"
+                  >
+                    View Profile
+                  </Link>
+                </div>
               </div>
             )}
           </div>
@@ -180,19 +211,21 @@ export default function VenuePage() {
             className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm lg:sticky lg:top-24 lg:self-start"
           >
             <div>
-              <h2 className="mb-2 text-xl font-semibold text-neutral-900">
-                Select your dates
-              </h2>
-
-              <p className="mb-4 text-sm text-neutral-600">
-                Choose your check-in and check-out dates.
+              <p className="mb-4 text-2xl font-semibold text-neutral-900">
+                ${venue.price.toLocaleString('en-US')}
+                <span className="text-sm font-normal text-stone-600">
+                  {' '}
+                  / night
+                </span>
               </p>
+              <h2 className="mb-2 text-lg font-semibold text-neutral-900">
+                Check-in and check-out
+              </h2>
               <BookingCalendar
                 bookings={venue.bookings ?? []}
                 selected={dates}
                 onSelect={setDates}
               />
-
               <label className="mt-4 flex items-center gap-2 text-neutral-700">
                 Guests
                 <input
@@ -232,46 +265,11 @@ export default function VenuePage() {
                   onClick={handleBooking}
                   className="buttonPrimary"
                 >
-                  {isBooking ? 'Booking...' : 'Book Now'}
+                  {isBooking ? 'Booking...' : 'Book now'}
                 </button>
               </div>
             </div>
           </aside>
-          {venue.owner && (
-            <div className="my-8 rounded-xl border border-neutral-200 p-6">
-              <h2 className="mb-4 text-xl font-semibold text-neutral-900">
-                About the host
-              </h2>
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  {venue.owner.avatar && (
-                    <img
-                      src={venue.owner.avatar.url}
-                      alt={venue.owner.avatar.alt || venue.owner.name}
-                      className="size-16 rounded-full object-cover"
-                    />
-                  )}
-                  <div>
-                    <p className="font-semibold text-neutral-900">
-                      {venue.owner.name}
-                    </p>
-                    {venue.owner.bio && (
-                      <p className="text-sm text-neutral-600">
-                        {venue.owner.bio}
-                      </p>
-                    )}
-                  </div>
-                </div>
-                <Link
-                  to="/profiles/$profileName"
-                  params={{ profileName: venue.owner.name }}
-                  className="buttonSecondary whitespace-nowrap"
-                >
-                  View Profile
-                </Link>
-              </div>
-            </div>
-          )}
         </div>
       </div>
     </section>
