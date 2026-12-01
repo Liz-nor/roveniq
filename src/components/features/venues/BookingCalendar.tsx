@@ -121,9 +121,9 @@ export function BookingCalendar({
           // Clicks on the backdrop land on the <dialog> element itself
           if (e.target === e.currentTarget) closeDialog();
         }}
-        className="m-auto rounded p-0 bg-muted-background shadow-xl backdrop:bg-black/40"
+        className="m-auto max-h-[calc(100dvh-1rem)] max-w-[calc(100vw-1rem)] overflow-y-auto rounded p-0 bg-muted-background shadow-xl backdrop:bg-black/40"
       >
-        <div className="p-4">
+        <div className="p-3 sm:p-4">
           <h2 id={headerId}>Pick your check-in and check-out dates</h2>
           <DayPicker
             month={month}
@@ -148,14 +148,15 @@ export function BookingCalendar({
               button_next:
                 'rounded-full p-2 cursor-pointer hover:bg-teal-100 transition-colors',
               chevron: 'fill-teal-700',
-              day: 'p-2',
+              day: 'p-0 sm:p-2',
               day_button:
-                'h-10 w-10 rounded-full cursor-pointer transition-colors duration-200 hover:bg-teal-100 hover:text-teal-900',
+                'size-9 sm:size-10 rounded-full cursor-pointer transition-colors duration-200 hover:bg-teal-100 hover:text-teal-900',
               selected: 'bg-teal-700 text-white rounded-full',
               range_middle: 'bg-teal-100 text-teal-900',
               today: 'font-bold text-teal-900 rounded-full',
               disabled: 'opacity-30 cursor-not-allowed',
-              month_grid: 'mx-auto border-separate border-spacing-2',
+              month_grid:
+                'mx-auto border-separate border-spacing-1 sm:border-spacing-2',
             }}
             footer={
               <span className="font-bold" aria-live="polite">

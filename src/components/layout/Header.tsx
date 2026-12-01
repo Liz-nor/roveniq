@@ -1,10 +1,33 @@
 import { Link, useNavigate } from '@tanstack/react-router';
 import { XIcon } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAuthStore } from '../../lib/authStore';
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+
+  // Close the mobile menu on a click/tap outside the header or on Escape.
+  // Listeners are only attached while the menu is open.
+  useEffect(() => {
+    if (!isMenuOpen) return;
+
+    const handlePointerDown = (e: PointerEvent) => {
+      if (!headerRef.current?.contains(e.target as Node)) {
+        setIsMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsMenuOpen(false);
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isMenuOpen]);
 
   const isLoggedIn = useAuthStore((state) => Boolean(state.accessToken));
   const logout = useAuthStore((state) => state.logout);
@@ -19,7 +42,7 @@ export default function Header() {
   };
 
   return (
-    <header className="w-full bg-muted-background px-4 py-4">
+    <header ref={headerRef} className="w-full bg-muted-background px-4 py-4">
       <nav className="mx-auto flex max-w-6xl items-center justify-between text-sm font-medium text-neutral-700">
         <img
           src="/images/Roveniq_logo_files/roveniq-lettering.png"

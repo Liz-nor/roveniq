@@ -29,16 +29,9 @@ export function UpcomingVenueBookings({ venues }: { venues: Venue[] }) {
       aria-labelledby="upcoming-bookings-title"
       className="flex flex-col gap-4"
     >
-      <h2
-        id="upcoming-bookings-title"
-        className="text-xl font-semibold text-neutral-900"
-      >
-        Upcoming bookings{total > 0 && ` (${total})`}
-      </h2>
-
       {groups.length === 0 ? (
         <p className="text-neutral-700">
-          No upcoming bookings on your venues yet.
+          Seems there is still room for more venues here.
         </p>
       ) : (
         groups.map(({ venue, bookings }) => {

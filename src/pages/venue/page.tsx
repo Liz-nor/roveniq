@@ -11,6 +11,7 @@ import {
   PawPrint,
   Car,
   Utensils,
+  ChevronDown,
 } from 'lucide-react';
 import { getVenue, type Venue } from '../../api/venues';
 import VenueGallery from '../../components/features/venues/VenueGallery';
@@ -33,6 +34,7 @@ export default function VenuePage() {
   const totalPrice = nights * (venue?.price ?? 0);
   const [guests, setGuests] = useState(1);
   const [isBooking, setIsBooking] = useState(false);
+  const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
 
   useEffect(() => {
     setIsLoading(true);
@@ -114,6 +116,8 @@ export default function VenuePage() {
     .filter(Boolean)
     .join(', ');
 
+  const toggleDescription = () => setIsDescriptionExpanded((prev) => !prev);
+
   return (
     <section className="py-12">
       <div className="container mx-auto px-4">
@@ -136,7 +140,29 @@ export default function VenuePage() {
               </span>
             </div>
 
-            <p className="mt-6 text-neutral-700">{venue.description}</p>
+            <p
+              className={`mt-6 text-neutral-700 ${isDescriptionExpanded ? '' : 'line-clamp-3'}`}
+            >
+              {venue.description}
+            </p>
+            <button
+              type="button"
+              aria-expanded={isDescriptionExpanded}
+              aria-controls="venue-description"
+              onClick={() => setIsDescriptionExpanded((expanded) => !expanded)}
+              className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-sm
+              text-sm font-semibold text-accent underline-offset-4 hover:underline
+              focus-visible:outline-2 focus-visible:outline-offset-4
+              focus-visible:outline-accent"
+            >
+              {isDescriptionExpanded ? 'Show less' : 'Show more'}
+
+              <ChevronDown
+                size={16}
+                aria-hidden="true"
+                className={`transition-transform ${isDescriptionExpanded ? 'rotate-180' : ''}`}
+              />
+            </button>
 
             {/* Guests · amenities */}
             <ul className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-y border-stone-200 py-4 text-neutral-700">
