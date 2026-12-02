@@ -22,8 +22,6 @@ export function UpcomingVenueBookings({ venues }: { venues: Venue[] }) {
       a.bookings[0].dateFrom.localeCompare(b.bookings[0].dateFrom),
     );
 
-  const total = groups.reduce((sum, group) => sum + group.bookings.length, 0);
-
   return (
     <section
       aria-labelledby="upcoming-bookings-title"
