@@ -49,6 +49,7 @@ export function BookingFaq() {
           Find answers to common booking questions below.
         </p>
         <div className="divide-y divide-neutral-200">
+          {/* FAQ items */}
           {FAQ.map(({ question, answer }) => (
             <details key={question} name="booking-faq" className="group">
               <summary className="flex cursor-pointer border-b border-neutral-900 list-none items-center justify-between gap-4 py-4 text-sm [&::-webkit-details-marker]:hidden">
@@ -59,7 +60,7 @@ export function BookingFaq() {
                   className="shrink-0 group-open:rotate-180"
                 />
               </summary>
-              <p className="pb-4 text-sm text-neutral-600">{answer}</p>
+              <p className="pb-4 text-sm text-neutral-800">{answer}</p>
             </details>
           ))}
         </div>

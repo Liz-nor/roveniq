@@ -116,8 +116,6 @@ export default function VenuePage() {
     .filter(Boolean)
     .join(', ');
 
-  const toggleDescription = () => setIsDescriptionExpanded((prev) => !prev);
-
   return (
     <section className="py-12">
       <div className="container mx-auto px-4">
