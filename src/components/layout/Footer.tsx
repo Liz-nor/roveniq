@@ -5,7 +5,7 @@ export default function Footer() {
         <img
           src="../images/Roveniq_logo_files/Roveniq_favicon.svg"
           alt="roveniq logo"
-          className="w-[200px] mx-auto"
+          className="w-[200px] mx-auto mt-4"
         />
       </div>
       <div className="container mx-auto py-4">

@@ -43,9 +43,21 @@ export function VenueCard({
   );
 
   const toggleFavorite = useFavoritesStore((state) => state.toggleFavorite);
-  const currentUserName = useAuthStore((state) => state.user?.name);
-  const isOwnVenue =
-    Boolean(currentUserName) && venue.owner?.name === currentUserName;
+  const user = useAuthStore((state) => state.user);
+  const navigate = useNavigate();
+
+  function handleFavoriteClick(e: React.MouseEvent<HTMLButtonElement>) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (!user) {
+      navigate({ to: '/login' });
+      return;
+    }
+
+    toggleFavorite(venue.id);
+  }
+  const isOwnVenue = Boolean(user?.name && venue?.owner?.name === user.name);
   return (
     <div className="bg-white p-4 shadow rounded relative flex flex-col h-full">
       <img
@@ -58,10 +70,7 @@ export function VenueCard({
       {!hideFavorite && !isOwnVenue && (
         <button
           type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            toggleFavorite(venue.id);
-          }}
+          onClick={handleFavoriteClick}
           aria-label={
             isFavorite ? 'Remove from favourites' : 'Save to favourites'
           }
@@ -237,7 +246,7 @@ export default function ShowcaseVenues() {
             ? `Search results${isLoading ? '' : ` (${matchCount})`}`
             : 'Explore Venues'}
         </h2>
-        {isLoading &&<p className="text-neutral-700">Loading venues...</p>}
+        {isLoading && <p className="text-neutral-700">Loading venues...</p>}
         {error && <p className="text-red-600">{error}</p>}
         {isSearching && !isLoading && shownVenues.length === 0 && (
           <p className="text-neutral-700">

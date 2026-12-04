@@ -12,8 +12,11 @@ import {
   Car,
   Utensils,
   ChevronDown,
+  Pencil,
 } from 'lucide-react';
-import { getVenue, type Venue } from '../../api/venues';
+import { getVenue, deleteVenue, type Venue } from '../../api/venues';
+import { VenueModal } from '../../components/features/venues/VenueModal';
+import { useVenueModal } from '../../hooks/useVenueModal';
 import VenueGallery from '../../components/features/venues/VenueGallery';
 import { BookingCalendar } from '../../components/features/venues/BookingCalendar';
 import { createBooking } from '../../api/bookings';
@@ -25,6 +28,7 @@ export default function VenuePage() {
   const { venueId } = useParams({ strict: false }) as { venueId: string };
   const navigate = useNavigate();
   const accessToken = useAuthStore((state) => state.accessToken);
+  const user = useAuthStore((state) => state.user);
   const [venue, setVenue] = useState<Venue | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -35,6 +39,29 @@ export default function VenuePage() {
   const [guests, setGuests] = useState('1');
   const [isBooking, setIsBooking] = useState(false);
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
+  const isOwnVenue = !!user && !!venue?.owner && venue.owner.name === user.name;
+
+  // Refresh the venue after the owner saves changes in the edit modal
+  const { isModalOpen, openModal, closeModal, handleSaveVenue } = useVenueModal(
+    () => {
+      getVenue(venueId)
+        .then(setVenue)
+        .catch((err: Error) => toast.error(err.message));
+    },
+  );
+
+  // Deleting goes straight to the API (not through the hook) so we don't
+  // try to reload a venue that no longer exists.
+  const handleDeleteVenue = async () => {
+    if (!venue || !user) return;
+    await deleteVenue(venue.id, accessToken);
+    closeModal();
+    toast.success(`Deleted ${venue.name}.`);
+    navigate({
+      to: '/profiles/$profileName',
+      params: { profileName: user.name },
+    });
+  };
 
   useEffect(() => {
     setIsLoading(true);
@@ -51,6 +78,11 @@ export default function VenuePage() {
     if (!accessToken) {
       toast.error('You need to log in to book a stay.');
       navigate({ to: '/login' });
+      return;
+    }
+
+    if (isOwnVenue) {
+      toast.error("You can't book your own venue.");
       return;
     }
 
@@ -129,11 +161,32 @@ export default function VenuePage() {
   return (
     <section className="py-12">
       <div className="container mx-auto px-4">
-        <h1 className="text-3xl font-bold text-neutral-900 mb-6">
-          {venue.name}
-        </h1>
+        {isOwnVenue && (
+          <VenueModal
+            isOpen={isModalOpen}
+            venue={venue}
+            onClose={closeModal}
+            onSubmit={handleSaveVenue}
+            onDelete={handleDeleteVenue}
+          />
+        )}
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+          <h1 className="text-3xl font-bold text-neutral-900">{venue.name}</h1>
+          {isOwnVenue && (
+            <button
+              type="button"
+              onClick={() => openModal(venue)}
+              className="buttonPrimary my-0 flex items-center gap-2"
+            >
+              <Pencil className="size-4" aria-hidden="true" />
+              Edit venue
+            </button>
+          )}
+        </div>
         <VenueGallery images={venue.media} />
-        <div className="grid mt-6 gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div
+          className={`grid mt-6 gap-8 ${isOwnVenue ? '' : 'lg:grid-cols-[minmax(0,1fr)_360px]'}`}
+        >
           <div className="min-w-0">
             {/* Location · rating */}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-neutral-700">
@@ -204,7 +257,7 @@ export default function VenuePage() {
               )}
             </ul>
 
-            {venue.owner && (
+            {venue.owner && !isOwnVenue && (
               <div className="mt-6 rounded-xl border border-neutral-200 p-6">
                 <h2 className="mb-4 text-xl font-semibold text-neutral-900">
                   Hosted by {venue.owner.name}
@@ -240,65 +293,67 @@ export default function VenuePage() {
               </div>
             )}
           </div>
-          <aside
-            aria-label="Book this venue"
-            className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm lg:sticky lg:top-24 lg:self-start"
-          >
-            <div>
-              <p className="mb-4 text-2xl font-semibold text-neutral-900">
-                ${venue.price.toLocaleString('en-US')}
-                <span className="text-sm font-normal text-stone-600">
-                  {' '}
-                  / night
-                </span>
-              </p>
-              <h2 className="mb-2 text-lg font-semibold text-neutral-900">
-                Check-in and check-out
-              </h2>
-              <BookingCalendar
-                bookings={venue.bookings ?? []}
-                selected={dates}
-                onSelect={setDates}
-              />
-              <label className="mt-4 flex items-center gap-2 text-neutral-700">
-                Guests
-                <input
-                  type="number"
-                  min={1}
-                  step={1}
-                  required
-                  max={venue.maxGuests}
-                  value={guests}
-                  onChange={(e) => setGuests(e.target.value)}
-                  className="w-20 rounded-md border px-3 py-2"
+          {!isOwnVenue && (
+            <aside
+              aria-label="Book this venue"
+              className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm lg:sticky lg:top-24 lg:self-start"
+            >
+              <div>
+                <p className="mb-4 text-2xl font-semibold text-neutral-900">
+                  ${venue.price.toLocaleString('en-US')}
+                  <span className="text-sm font-normal text-stone-600">
+                    {' '}
+                    / night
+                  </span>
+                </p>
+                <h2 className="mb-2 text-lg font-semibold text-neutral-900">
+                  Check-in and check-out
+                </h2>
+                <BookingCalendar
+                  bookings={venue.bookings ?? []}
+                  selected={dates}
+                  onSelect={setDates}
                 />
-                <span className="text-sm text-neutral-500">
-                  (max {venue.maxGuests})
-                </span>
-              </label>
-              <div className="flex justify-between items-center">
-                <div className="text-xl font-semibold text-neutral-900">
-                  {/* Display total price if nights are selected */}
-                  {nights > 0 && (
-                    <div className="mt-4 flex flex-col gap-1 border-t border-stone-200 pt-4">
-                      <span className="text-sm font-normal text-stone-600">
-                        ${venue.price} * {nights}{' '}
-                        {nights === 1 ? 'night' : 'nights'}
-                      </span>
-                      <span>Total: ${totalPrice}</span>
-                    </div>
-                  )}
+                <label className="mt-4 flex items-center gap-2 text-neutral-700">
+                  Guests
+                  <input
+                    type="number"
+                    min={1}
+                    step={1}
+                    required
+                    max={venue.maxGuests}
+                    value={guests}
+                    onChange={(e) => setGuests(e.target.value)}
+                    className="w-20 rounded-md border px-3 py-2"
+                  />
+                  <span className="text-sm text-neutral-500">
+                    (max {venue.maxGuests})
+                  </span>
+                </label>
+                <div className="flex justify-between items-center">
+                  <div className="text-xl font-semibold text-neutral-900">
+                    {/* Display total price if nights are selected */}
+                    {nights > 0 && (
+                      <div className="mt-4 flex flex-col gap-1 border-t border-stone-200 pt-4">
+                        <span className="text-sm font-normal text-stone-600">
+                          ${venue.price} * {nights}{' '}
+                          {nights === 1 ? 'night' : 'nights'}
+                        </span>
+                        <span>Total: ${totalPrice}</span>
+                      </div>
+                    )}
+                  </div>
+                  <button
+                    disabled={!dates?.from || !dates?.to || isBooking}
+                    onClick={handleBooking}
+                    className="buttonPrimary"
+                  >
+                    {isBooking ? 'Booking...' : 'Book now'}
+                  </button>
                 </div>
-                <button
-                  disabled={!dates?.from || !dates?.to || isBooking}
-                  onClick={handleBooking}
-                  className="buttonPrimary"
-                >
-                  {isBooking ? 'Booking...' : 'Book now'}
-                </button>
               </div>
-            </div>
-          </aside>
+            </aside>
+          )}
         </div>
       </div>
     </section>
