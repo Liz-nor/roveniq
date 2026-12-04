@@ -23,6 +23,10 @@ Date: 24.11.2026
 Purpose: While building I got a notification about Vite's chunk size warning.
 Outcome: Suggested using lazy routering to prevent website downloading unused pages. Fixed and ran build again with much smaller result.
 
+Date: 04.12.2026
+Purpose: Troubleshoot why profiles, bookings, and venues in Roveniq showed “API key is not configured” after deployment to Netlify.
+Outcome: Identified that the last production build ran before VITE_API_KEY was added to Netlify. Learned that Vite reads this variable during the build, so a new production build is needed for the change to take effect.
+
 AI used: Claude
 Date: 14.11.2026
 Purpose: Venues card icons not showing right color
@@ -49,3 +53,4 @@ Outcome: Changed settings to stretch, while increasing and decreasing the flex o
 Attributions:
 https://daypicker.dev/start
 https://coolors.co/360568-5b2a86-7785ac-9ac6c5-a5e6ba
+https://dribbble.com/

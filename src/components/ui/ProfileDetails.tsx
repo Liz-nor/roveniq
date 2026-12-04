@@ -63,7 +63,7 @@ function Toggle({
         aria-label={label}
         onClick={() => onChange(!checked)}
         className={`relative h-6 w-10 rounded-full transition-colors ${
-          checked ? 'bg-sage-700' : 'bg-neutral-400'
+          checked ? 'bg-sage-700' : 'bg-neutral-700'
         }`}
       >
         <span

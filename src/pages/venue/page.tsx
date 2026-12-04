@@ -32,7 +32,7 @@ export default function VenuePage() {
   const nights =
     dates?.from && dates?.to ? nightsBetween(dates.from, dates.to) : 0;
   const totalPrice = nights * (venue?.price ?? 0);
-  const [guests, setGuests] = useState(1);
+  const [guests, setGuests] = useState('1');
   const [isBooking, setIsBooking] = useState(false);
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
 
@@ -66,16 +66,26 @@ export default function VenuePage() {
       toast.error('Some of those dates are already booked.');
       return;
     }
+    const guestsCount = Number(guests);
+
+    if (
+      !Number.isInteger(guestsCount) ||
+      guestsCount < 1 ||
+      guestsCount > venue.maxGuests
+    ) {
+      toast.error(`Enter a guest count from 1 to ${venue.maxGuests}.`);
+      return;
+    }
 
     setIsBooking(true);
     try {
       await createBooking(
-        { venueId: venue.id, dateFrom, dateTo, guests },
+        { venueId: venue.id, dateFrom, dateTo, guests: guestsCount },
         accessToken,
       );
       toast.success(`Booked ${venue.name} from ${dateFrom} to ${dateTo}!`);
       setDates(undefined);
-      setGuests(1);
+      setGuests('1');
       // Reload so the new booking shows as unavailable
       setVenue(await getVenue(venue.id));
     } catch (err) {
@@ -255,16 +265,11 @@ export default function VenuePage() {
                 <input
                   type="number"
                   min={1}
+                  step={1}
+                  required
                   max={venue.maxGuests}
                   value={guests}
-                  onChange={(e) =>
-                    setGuests(
-                      Math.min(
-                        venue.maxGuests,
-                        Math.max(1, Number(e.target.value) || 1),
-                      ),
-                    )
-                  }
+                  onChange={(e) => setGuests(e.target.value)}
                   className="w-20 rounded-md border px-3 py-2"
                 />
                 <span className="text-sm text-neutral-500">

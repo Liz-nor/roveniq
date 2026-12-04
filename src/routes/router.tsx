@@ -19,7 +19,7 @@ import { parseVenueListSearch } from '../lib/venueFilters';
 
 const rootRoute = createRootRoute({
   notFoundComponent: lazyRouteComponent(
-    () => import('../components/layout/NotFoundPage'),
+    () => import('../components/layout/PageNotFound'),
   ),
   component: () => (
     <div className="flex min-h-screen flex-col">

@@ -1,7 +1,14 @@
 export default function Footer() {
   return (
-    <footer className="bg-muted-background p-4 text-center text-neutral-700 border-t grow-1">
+    <footer className="bg-muted-background text-center text-neutral-700 w-full mx-auto grow-1">
       <div>
+        <img
+          src="../images/Roveniq_logo_files/Roveniq_favicon.svg"
+          alt="roveniq logo"
+          className="w-[200px] mx-auto"
+        />
+      </div>
+      <div className="container mx-auto py-4">
         <p>Follow us on social media:</p>
         <div className="flex justify-center gap-4 mt-2">
           <a

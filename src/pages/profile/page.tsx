@@ -72,7 +72,6 @@ export default function ProfilePage() {
                                     rounded-full 
                                     py-1.5 
                                     font-playfair 
-                                    text-xs 
                                     text-neutral-900 
                                     transition-colors 
                                     sm:w-24 
