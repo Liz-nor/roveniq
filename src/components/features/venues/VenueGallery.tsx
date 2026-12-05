@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useState, type SyntheticEvent } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 type VenueImage = {
   url: string;
@@ -10,6 +10,14 @@ type VenueGalleryProps = {
   images: VenueImage[];
 };
 
+const FALLBACK_IMAGE = "/images/roveniq-no-media-green-blue.webp";
+
+// Swap a broken image URL for the fallback (guarded so it can't loop if the fallback fails too)
+const handleImageError = (event: SyntheticEvent<HTMLImageElement>) => {
+  const img = event.currentTarget;
+  if (!img.src.endsWith(FALLBACK_IMAGE)) img.src = FALLBACK_IMAGE;
+};
+
 export default function VenueGallery({ images }: VenueGalleryProps) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   // Fall back to the first image if the index is out of range (e.g. after the images change)
@@ -17,7 +25,13 @@ export default function VenueGallery({ images }: VenueGalleryProps) {
   const activeImage = images[activeIndex];
 
   if (!activeImage) {
-    return <p>No images available.</p>;
+    return (
+      <img
+        src={FALLBACK_IMAGE}
+        alt="No images available for this venue"
+        className="aspect-[4/3] w-full rounded-2xl object-cover sm:aspect-[16/7]"
+      />
+    );
   }
 
   const hasMultiple = images.length > 1;
@@ -27,7 +41,7 @@ export default function VenueGallery({ images }: VenueGalleryProps) {
   const showNext = () => setSelectedIndex((activeIndex + 1) % images.length);
 
   const arrowClass =
-    'absolute top-1/2 -translate-y-1/2 rounded-full bg-white/80 p-2 text-neutral-900 shadow cursor-pointer transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+    "absolute top-1/2 -translate-y-1/2 rounded-full bg-white/80 p-2 text-neutral-900 shadow cursor-pointer transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
   return (
     <div className="space-y-3">
@@ -35,6 +49,8 @@ export default function VenueGallery({ images }: VenueGalleryProps) {
         <img
           src={activeImage.url}
           alt={activeImage.alt || `Venue photo ${activeIndex + 1}`}
+          fetchPriority="high"
+          onError={handleImageError}
           className="aspect-[4/3] w-full rounded-2xl object-cover sm:aspect-[16/7]"
         />
         {/* Show navigation arrows and image counter if there are multiple images */}
@@ -78,14 +94,15 @@ export default function VenueGallery({ images }: VenueGalleryProps) {
               className={`shrink-0 cursor-pointer rounded-lg focus-visible:outline-2
                 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                   activeIndex === index
-                    ? 'ring-2 ring-accent'
-                    : 'opacity-70 hover:opacity-100'
+                    ? "ring-2 ring-accent"
+                    : "opacity-70 hover:opacity-100"
                 }`}
             >
               <img
                 src={image.url}
                 alt=""
                 loading="lazy"
+                onError={handleImageError}
                 className="h-16 w-24 rounded-lg object-cover"
               />
             </button>

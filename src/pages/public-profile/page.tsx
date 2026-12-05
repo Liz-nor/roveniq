@@ -64,7 +64,7 @@ export default function PublicProfilePage() {
         <div className="mb-4 flex items-start gap-4">
           {profile.avatar && (
             <img
-              src={profile.avatar.url}
+              src={profile.avatar?.url || '/images/roveniq-default-avatar.webp'}
               alt={profile.avatar.alt || profile.name}
               className="size-24 rounded-full object-cover"
             />

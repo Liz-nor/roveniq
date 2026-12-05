@@ -44,12 +44,19 @@ export default function Header() {
   return (
     <header ref={headerRef} className="w-full bg-muted-background px-4 py-4">
       <nav className="mx-auto flex max-w-6xl items-center justify-between text-sm font-medium text-neutral-700">
-        <img
-          src="/images/Roveniq_logo_files/roveniq-lettering.png"
-          onClick={() => navigate({ to: '/' })}
-          alt="roveniq Logo"
-          className="h-8 w-auto hover:cursor-pointer"
-        />
+        <Link
+          to="/"
+          onClick={closeMenu}
+          className="rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          <img
+            src="/images/Roveniq_logo_files/roveniq-lettering.png"
+            alt="Roveniq – go to homepage"
+            width={175}
+            height={44}
+            className="h-8 w-auto"
+          />
+        </Link>
         {/* Customized hamburger menu button for mobile view */}
         <button
           type="button"

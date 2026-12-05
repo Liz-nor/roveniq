@@ -12,7 +12,8 @@ export default function HeroSection({
     <section className="relative flex min-h-[70vh] items-center text-left overflow-hidden">
       <img
         src="/images/roveniq-hero-no-text.webp"
-        alt="Hero"
+        alt=""
+        fetchPriority="high"
         className="absolute inset-0 h-full w-full object-cover max-md:w-auto max-md:object-right"
       />
       {/* Lightens the image on small screens so the dark text stays readable */}

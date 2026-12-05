@@ -30,6 +30,7 @@ export function ProfileBanner({
       <img
         src={bannerSrc || '/images/roveniq-default-banner.webp'}
         alt={bannerAlt}
+        fetchPriority="high"
         className="h-28 w-full object-cover sm:h-36"
       />
       {/* Avatar overlaps the bottom edge of the banner */}

@@ -188,7 +188,7 @@ export default function VenuePage() {
           className={`grid mt-6 gap-8 ${isOwnVenue ? '' : 'lg:grid-cols-[minmax(0,1fr)_360px]'}`}
         >
           <div className="min-w-0">
-            {/* Location · rating */}
+            {/* Location · rating with fallback text if not available */}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-neutral-700">
               <span className="flex items-center gap-2">
                 <MapPin size={20} className="text-accent shrink-0" />
@@ -204,7 +204,8 @@ export default function VenuePage() {
             <p
               className={`mt-6 text-neutral-700 ${isDescriptionExpanded ? '' : 'line-clamp-3'}`}
             >
-              {venue.description}
+              {/* Description with fallback text and expandable functionality */}
+              {venue.description || 'No description available'}
             </p>
             <button
               type="button"
@@ -264,13 +265,25 @@ export default function VenuePage() {
                 </h2>
                 <div className="flex items-center justify-between gap-4">
                   <div className="flex items-center gap-4">
-                    {venue.owner.avatar && (
-                      <img
-                        src={venue.owner.avatar.url}
-                        alt={venue.owner.avatar.alt || venue.owner.name}
-                        className="size-16 rounded-full object-cover"
-                      />
-                    )}
+                    <img
+                      src={
+                        venue.owner.avatar?.url ||
+                        'images/roveniq-default-avatar.webp'
+                      }
+                      alt={venue.owner.avatar?.alt || venue.owner.name}
+                      onError={(e) => {
+                        const img = e.currentTarget;
+                        if (
+                          !img.src.endsWith(
+                            '/images/roveniq-default-avatar.webp',
+                          )
+                        ) {
+                          img.src = '/images/roveniq-default-avatar.webp';
+                        }
+                      }}
+                      className="size-16 rounded-full object-cover"
+                    />
+
                     <div>
                       <p className="font-semibold text-neutral-900 hidden md:inline">
                         {venue.owner.name}

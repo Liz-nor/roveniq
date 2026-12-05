@@ -46,6 +46,7 @@ export default function HomePage() {
           <img
             src="/images/mark-olsen-unsplash.jpg"
             alt="A venue manager working on a laptop"
+            loading="lazy"
             className="h-full w-full object-cover"
           />
 

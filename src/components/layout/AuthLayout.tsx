@@ -21,6 +21,7 @@ export default function AuthLayout() {
           <img
             src="/images/roveniq-login-register.webp"
             alt="Lounge area in the sunset"
+            fetchPriority="high"
             className="h-full w-full object-cover object-left opacity-75"
           />
 

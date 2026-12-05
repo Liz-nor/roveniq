@@ -3,9 +3,11 @@ export default function Footer() {
     <footer className="bg-muted-background text-center text-neutral-700 w-full mx-auto grow-1">
       <div>
         <img
-          src="../images/Roveniq_logo_files/Roveniq_favicon.svg"
+          src="/images/Roveniq_logo_files/Roveniq_favicon.svg"
           alt="roveniq logo"
-          className="w-[200px] mx-auto mt-4"
+          width={512}
+          height={148}
+          className="w-[200px] h-auto mx-auto mt-4"
         />
       </div>
       <div className="container mx-auto py-4">

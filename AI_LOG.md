@@ -50,6 +50,15 @@ Outcome: Pointed out the page number and search to be saved in the URL, so the b
 Purpose: The text on searchbar seemed to be cut off when scaling down.
 Outcome: Changed settings to stretch, while increasing and decreasing the flex on large screen.
 
+Date: 05.12.2026
+Purpose: Lighthouse not able to preform checks on deep pages because it failed on refresh
+Outcome: Adding public/_redirects to stop netlify returning 404 when opening direct links.
+
+Purpose: Lighthouse pointing out images had no fetchPriority=high
+Outcome: Made it clear what images needed fetchPriority and which needed loading=lazy for better loading
+
+Purpose: Lighthouse giving render-blocking request
+Outcome: Proposing to making it load Google fonts wthout blocking first render
 Attributions:
 https://daypicker.dev/start
 https://coolors.co/360568-5b2a86-7785ac-9ac6c5-a5e6ba

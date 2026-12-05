@@ -1,0 +1,9 @@
+# Netlify cache headers
+
+# Vite build output: file names contain a content hash, so they can be cached forever
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Images in /public are not hashed: cache for 30 days
+/images/*
+  Cache-Control: public, max-age=2592000
