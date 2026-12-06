@@ -6,6 +6,7 @@ import ProfileBookings from '../../components/ui/ProfileBookings.tsx';
 import ProfileFavorites from '../../components/ui/ProfileFavorites.tsx';
 import { useAuthStore } from '../../lib/authStore';
 import { EditProfileModal } from '../../components/features/profile/EditProfileModal.tsx';
+import Breadcrumbs from '../../components/ui/Breadcrumbs';
 
 type ProfileTab = 'profile' | 'bookings' | 'favorites' | 'venues';
 
@@ -27,6 +28,7 @@ export default function ProfilePage() {
 
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-5 px-4 py-4">
+      <Breadcrumbs items={[{ label: 'My profile' }]} />
       <ProfileBanner
         name={profile.name}
         role={profile.venueManager ? 'Venue Manager' : 'Customer'}

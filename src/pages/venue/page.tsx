@@ -23,7 +23,7 @@ import { createBooking } from '../../api/bookings';
 import { useAuthStore } from '../../lib/authStore';
 import { AuthError } from '../../lib/api';
 import { isVenueAvailable, nightsBetween } from '../../lib/bookingDates';
-
+import Breadcrumbs from '../../components/ui/Breadcrumbs';
 export default function VenuePage() {
   const { venueId } = useParams({ strict: false }) as { venueId: string };
   const navigate = useNavigate();
@@ -183,6 +183,9 @@ export default function VenuePage() {
             </button>
           )}
         </div>
+        <Breadcrumbs
+          items={[{ label: 'Venues', to: '/venues' }, { label: venue.name }]}
+        />
         <VenueGallery images={venue.media} />
         <div
           className={`grid mt-6 gap-8 ${isOwnVenue ? '' : 'lg:grid-cols-[minmax(0,1fr)_360px]'}`}

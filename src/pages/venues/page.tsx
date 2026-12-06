@@ -7,7 +7,7 @@ import {
   type SearchFilters,
   type VenueListSearch,
 } from '../../lib/venueFilters';
-
+import Breadcrumbs from '../../components/ui/Breadcrumbs';
 export default function VenuesPage() {
   const search = useSearch({ strict: false }) as VenueListSearch;
   const navigate = useNavigate();
@@ -30,6 +30,7 @@ export default function VenuesPage() {
           initialFilters={filtersFromSearch(search)}
         />
       </section>
+      <Breadcrumbs items={[{ label: 'Venues' }]} />
       <ShowcaseVenues />
     </>
   );

@@ -9,15 +9,15 @@ Roveniq is an accommodation booking platform built for the Holidaze brief in Nor
 
 ### Home page
 
-![roveniq home page with search bar](./src/docs/screenshots/home.png)
+![roveniq home page with search bar](./public/screenshots/home.png)
 
 ### Venues
 
-![roveniq venues](./src/docs/screenshots/venues.png)
+![roveniq venues](./public/screenshots/venues.png)
 
 ### Login
 
-![roveniq login](./src/docs/screenshots/login.png)
+![roveniq login](./public/screenshots/login.png)
 
 ## Features
 

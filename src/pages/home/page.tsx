@@ -38,7 +38,6 @@ export default function HomePage() {
         initialFilters={filtersFromSearch(search)}
       />
       <TopRatedVenue />
-
       <ShowcaseVenues />
       <section className="container mx-auto my-16 px-4">
         <div className="grid overflow-hidden rounded-2x1 bg-muted-background md:grid-cols-2">

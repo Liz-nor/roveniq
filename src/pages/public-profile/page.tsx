@@ -5,7 +5,7 @@ import type { Profile } from '../../api/types';
 import type { Venue } from '../../api/venues';
 import { VenueCard } from '../../components/features/home/Venues';
 import { useAuthStore } from '../../lib/authStore';
-
+import Breadcrumbs from '../../components/ui/Breadcrumbs';
 export default function PublicProfilePage() {
   const { profileName } = useParams({ strict: false }) as {
     profileName: string;
@@ -60,6 +60,7 @@ export default function PublicProfilePage() {
 
   return (
     <main className="container mx-auto px-4 py-12">
+      <Breadcrumbs items={[{ label: profile.name }]} />
       <div className="mb-8 rounded-lg bg-white p-6 shadow">
         <div className="mb-4 flex items-start gap-4">
           {profile.avatar && (
